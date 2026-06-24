@@ -1,0 +1,1106 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>유형별 해양사고 현황 대시보드</title>
+  <style>
+    :root {
+      --ink: #111111;
+      --canvas: #ffffff;
+      --soft-cloud: #f5f5f5;
+      --charcoal: #39393b;
+      --mute: #707072;
+      --stone: #9e9ea0;
+      --hairline: #cacacb;
+      --hairline-soft: #e5e5e5;
+      --sale: #d30005;
+      --success: #007d48;
+      --info: #1151ff;
+      --teal: #0a7281;
+      --pink: #ed1aa0;
+      --purple: #6f5cf6;
+      --section: 48px;
+      --gutter: 24px;
+      --max-width: 1440px;
+      color-scheme: light;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: "Helvetica Neue", Arial, "Noto Sans KR", sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      letter-spacing: 0;
+    }
+
+    button,
+    select {
+      font: inherit;
+      color: inherit;
+    }
+
+    .top-bar {
+      height: 36px;
+      background: var(--soft-cloud);
+      border-bottom: 1px solid var(--hairline-soft);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .top-bar__inner,
+    .header__inner,
+    main {
+      width: min(100%, var(--max-width));
+      margin: 0 auto;
+      padding-left: var(--gutter);
+      padding-right: var(--gutter);
+    }
+
+    .top-bar__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 100%;
+      gap: 18px;
+    }
+
+    .top-bar span:last-child {
+      color: var(--mute);
+      text-align: right;
+    }
+
+    .header {
+      background: var(--canvas);
+      border-bottom: 1px solid var(--hairline-soft);
+    }
+
+    .header__inner {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      gap: 24px;
+      padding-top: 32px;
+      padding-bottom: 32px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 4px 14px;
+      border: 1px solid var(--hairline);
+      border-radius: 9999px;
+      color: var(--charcoal);
+      font-size: 12px;
+      font-weight: 500;
+      margin-bottom: 14px;
+      white-space: nowrap;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 760px;
+      font-size: 48px;
+      font-weight: 700;
+      line-height: 1.02;
+      letter-spacing: 0;
+      word-break: keep-all;
+    }
+
+    .header-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      min-width: 260px;
+      color: var(--mute);
+      font-size: 14px;
+      font-weight: 500;
+      text-align: right;
+    }
+
+    .period-pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 48px;
+      padding: 12px 24px;
+      border-radius: 9999px;
+      background: var(--ink);
+      color: var(--canvas);
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    main {
+      padding-top: var(--section);
+      padding-bottom: var(--section);
+    }
+
+    section + section {
+      margin-top: var(--section);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 18px;
+      border-top: 1px solid var(--hairline);
+      padding-top: 18px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .section-note {
+      margin: 0;
+      color: var(--mute);
+      font-size: 14px;
+      font-weight: 500;
+      text-align: right;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: center;
+      padding: 18px;
+      background: var(--soft-cloud);
+      border: 1px solid var(--hairline-soft);
+      margin-bottom: 24px;
+    }
+
+    .range-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .control-label {
+      font-size: 14px;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+
+    .range-select {
+      min-width: 118px;
+      height: 44px;
+      padding: 0 36px 0 16px;
+      border: 1px solid var(--hairline);
+      border-radius: 9999px;
+      background: var(--canvas);
+      font-weight: 500;
+      outline: none;
+    }
+
+    .range-select:focus {
+      border: 2px solid var(--ink);
+    }
+
+    .dash {
+      color: var(--stone);
+      font-weight: 700;
+    }
+
+    .quick-actions {
+      display: flex;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill-button {
+      min-height: 44px;
+      padding: 8px 18px;
+      border: 1px solid var(--hairline);
+      border-radius: 9999px;
+      background: var(--canvas);
+      color: var(--ink);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pill-button.is-active {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: var(--canvas);
+    }
+
+    .pill-button:active {
+      transform: scale(0.98);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .summary-card {
+      min-height: 150px;
+      padding: 18px;
+      background: var(--soft-cloud);
+      border: 1px solid var(--hairline-soft);
+    }
+
+    .summary-card.is-primary {
+      background: var(--ink);
+      color: var(--canvas);
+    }
+
+    .summary-card.is-alert {
+      border-color: var(--ink);
+      background:
+        linear-gradient(90deg, var(--ink) 0, var(--ink) 8px, var(--canvas) 8px);
+      padding-left: 24px;
+    }
+
+    .summary-card__label {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: inherit;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .summary-card:not(.is-primary) .summary-card__label {
+      color: var(--mute);
+    }
+
+    .summary-card__value {
+      margin-top: 22px;
+      font-size: 34px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .summary-card__sub {
+      margin-top: 10px;
+      color: inherit;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .summary-card:not(.is-primary) .summary-card__sub {
+      color: var(--mute);
+    }
+
+    .chart-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(320px, 0.9fr);
+      gap: 8px;
+    }
+
+    .chart-panel {
+      min-height: 380px;
+      padding: 18px;
+      border: 1px solid var(--hairline-soft);
+      background: var(--canvas);
+    }
+
+    .chart-panel.soft {
+      background: var(--soft-cloud);
+    }
+
+    .chart-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 14px;
+    }
+
+    .chart-title h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.4;
+    }
+
+    .chart-title span {
+      color: var(--mute);
+      font-size: 12px;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .chart {
+      min-height: 300px;
+      width: 100%;
+    }
+
+    .chart svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+
+    .axis-label,
+    .point-label,
+    .bar-label,
+    .bar-value {
+      fill: var(--charcoal);
+      font-family: "Helvetica Neue", Arial, "Noto Sans KR", sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .axis-muted {
+      fill: var(--mute);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .grid-line {
+      stroke: var(--hairline-soft);
+      stroke-width: 1;
+    }
+
+    .line-path {
+      fill: none;
+      stroke: var(--ink);
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .line-area {
+      fill: var(--soft-cloud);
+      opacity: 0.9;
+    }
+
+    .line-point {
+      fill: var(--canvas);
+      stroke: var(--ink);
+      stroke-width: 3;
+    }
+
+    .line-point.is-max {
+      fill: var(--sale);
+      stroke: var(--sale);
+    }
+
+    .bars {
+      display: grid;
+      gap: 10px;
+      padding-top: 8px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 108px 1fr 64px;
+      align-items: center;
+      gap: 10px;
+      min-height: 28px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .bar-track {
+      height: 20px;
+      background: var(--soft-cloud);
+      border: 1px solid var(--hairline-soft);
+      overflow: hidden;
+    }
+
+    .chart-panel.soft .bar-track {
+      background: var(--canvas);
+    }
+
+    .bar-fill {
+      height: 100%;
+      min-width: 2px;
+      background: var(--stone);
+    }
+
+    .bar-row.is-top .bar-fill {
+      background: var(--ink);
+    }
+
+    .bar-row:nth-child(2) .bar-fill {
+      background: var(--info);
+    }
+
+    .bar-row:nth-child(3) .bar-fill {
+      background: var(--success);
+    }
+
+    .bar-row:nth-child(4) .bar-fill {
+      background: var(--teal);
+    }
+
+    .bar-row:nth-child(5) .bar-fill {
+      background: var(--purple);
+    }
+
+    .bar-row.is-top {
+      color: var(--ink);
+    }
+
+    .bar-value-text {
+      color: var(--charcoal);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .bar-row.is-top .bar-value-text {
+      color: var(--sale);
+    }
+
+    .recent-panel {
+      margin-top: 8px;
+      padding: 18px;
+      border: 1px solid var(--hairline-soft);
+      background: var(--soft-cloud);
+    }
+
+    .recent-bars {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      align-items: end;
+      min-height: 220px;
+      padding-top: 18px;
+    }
+
+    .recent-item {
+      display: flex;
+      flex-direction: column;
+      justify-content: end;
+      min-width: 0;
+      min-height: 220px;
+    }
+
+    .recent-value {
+      color: var(--charcoal);
+      font-size: 13px;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 8px;
+      white-space: nowrap;
+    }
+
+    .recent-bar {
+      width: 100%;
+      min-height: 8px;
+      background: var(--ink);
+    }
+
+    .recent-item:nth-child(2) .recent-bar {
+      background: var(--info);
+    }
+
+    .recent-item:nth-child(3) .recent-bar {
+      background: var(--success);
+    }
+
+    .recent-item:nth-child(4) .recent-bar {
+      background: var(--teal);
+    }
+
+    .recent-item:nth-child(5) .recent-bar {
+      background: var(--sale);
+    }
+
+    .recent-year {
+      margin-top: 8px;
+      color: var(--mute);
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--hairline-soft);
+      background: var(--canvas);
+    }
+
+    table {
+      width: 100%;
+      min-width: 980px;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th,
+    td {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--hairline-soft);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    th:first-child,
+    td:first-child {
+      text-align: left;
+      position: sticky;
+      left: 0;
+      background: inherit;
+      z-index: 1;
+    }
+
+    thead th {
+      background: var(--ink);
+      color: var(--canvas);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    tbody tr:nth-child(even) {
+      background: var(--soft-cloud);
+    }
+
+    tbody tr.is-max-row {
+      background:
+        linear-gradient(90deg, rgba(17, 81, 255, 0.12), rgba(17, 81, 255, 0.03));
+    }
+
+    tbody tr.is-max-row td:first-child {
+      color: var(--info);
+      font-weight: 800;
+    }
+
+    tfoot tr {
+      background: var(--canvas);
+      font-weight: 800;
+    }
+
+    tfoot tr:first-child {
+      border-top: 2px solid var(--ink);
+    }
+
+    .footer {
+      border-top: 1px solid var(--hairline);
+      padding: 24px var(--gutter) 36px;
+      color: var(--mute);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .footer__inner {
+      width: min(100%, var(--max-width));
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 1023px) {
+      :root {
+        --section: 36px;
+        --gutter: 18px;
+      }
+
+      .header__inner,
+      .controls,
+      .chart-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .header-meta {
+        align-items: flex-start;
+        text-align: left;
+      }
+
+      .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .quick-actions {
+        justify-content: flex-start;
+      }
+    }
+
+    @media (max-width: 640px) {
+      :root {
+        --section: 28px;
+        --gutter: 14px;
+      }
+
+      .top-bar {
+        height: auto;
+      }
+
+      .top-bar__inner,
+      .footer__inner,
+      .section-head {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .top-bar__inner {
+        padding-top: 8px;
+        padding-bottom: 8px;
+        gap: 2px;
+      }
+
+      .top-bar span:last-child,
+      .section-note {
+        text-align: left;
+      }
+
+      h1 {
+        font-size: 36px;
+      }
+
+      .period-pill {
+        min-height: 44px;
+        padding: 10px 18px;
+      }
+
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .summary-card {
+        min-height: 126px;
+      }
+
+      .summary-card__value {
+        font-size: 30px;
+      }
+
+      .bar-row {
+        grid-template-columns: 88px 1fr 58px;
+        gap: 8px;
+        font-size: 12px;
+      }
+
+      .recent-bars {
+        gap: 4px;
+      }
+
+      .recent-value {
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="top-bar__inner">
+      <span>해양수산부 해사안전정책과</span>
+      <span>유형별 해양사고 현황 공개 대시보드</span>
+    </div>
+  </div>
+
+  <header class="header">
+    <div class="header__inner">
+      <div>
+        <span class="eyebrow">MARINE CASUALTY STATUS</span>
+        <h1>유형별 해양사고 현황 대시보드</h1>
+      </div>
+      <div class="header-meta">
+        <span class="period-pill" id="headerPeriod">1998년 - 2012년</span>
+        <span>출처: 해양수산부 유형별 해양사고현황 CSV</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section aria-labelledby="summaryTitle">
+      <div class="controls" aria-label="연도 범위 필터">
+        <div class="range-controls">
+          <span class="control-label">조회 기간</span>
+          <label class="sr-only" for="startYear">시작 연도</label>
+          <select class="range-select" id="startYear"></select>
+          <span class="dash">-</span>
+          <label class="sr-only" for="endYear">종료 연도</label>
+          <select class="range-select" id="endYear"></select>
+        </div>
+        <div class="quick-actions">
+          <button class="pill-button is-active" type="button" data-range="all">전체</button>
+          <button class="pill-button" type="button" data-range="recent">최근 5년</button>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2 id="summaryTitle">요약</h2>
+        <p class="section-note" id="summaryNote">선택 기간 기준</p>
+      </div>
+
+      <div class="summary-grid" id="summaryGrid" aria-live="polite"></div>
+    </section>
+
+    <section aria-labelledby="chartTitle">
+      <div class="section-head">
+        <h2 id="chartTitle">시각화</h2>
+        <p class="section-note">총 사고 추이와 유형별 누적 현황</p>
+      </div>
+
+      <div class="chart-grid">
+        <article class="chart-panel">
+          <div class="chart-title">
+            <h3>연도별 총 사고 건수</h3>
+            <span id="lineChartMeta"></span>
+          </div>
+          <div class="chart" id="lineChart"></div>
+        </article>
+
+        <article class="chart-panel soft">
+          <div class="chart-title">
+            <h3>사고 유형별 합계</h3>
+            <span id="barChartMeta"></span>
+          </div>
+          <div class="bars" id="typeBars"></div>
+        </article>
+      </div>
+
+      <article class="recent-panel">
+        <div class="chart-title">
+          <h3>최근 5년 추이</h3>
+          <span id="recentMeta"></span>
+        </div>
+        <div class="recent-bars" id="recentBars"></div>
+      </article>
+    </section>
+
+    <section aria-labelledby="tableTitle">
+      <div class="section-head">
+        <h2 id="tableTitle">데이터 표</h2>
+        <p class="section-note">주요 사고 유형 연도별 현황</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">연도</th>
+              <th scope="col">총계</th>
+              <th scope="col">충돌</th>
+              <th scope="col">침몰</th>
+              <th scope="col">기관손상</th>
+              <th scope="col">조난</th>
+              <th scope="col">안전운항저해</th>
+              <th scope="col">좌초</th>
+              <th scope="col">화재/폭발</th>
+              <th scope="col">인명사상</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+          <tfoot id="tableFoot"></tfoot>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <span>본 화면은 제공 CSV를 기준으로 산출한 정적 웹 대시보드입니다.</span>
+      <span id="footerPeriod">데이터 기간 1998년-2012년</span>
+    </div>
+  </footer>
+
+  <script>
+    const rawData = [
+      {"시점":1998,"총계":772,"충돌":147,"접촉":5,"좌초":77,"전복":14,"화재/폭발":60,"침몰":84,"행방불명":4,"기관손상":242,"추진기손상":24,"키손상":10,"속구손상":2,"조난":48,"시설물손상":4,"인명사상":8,"안전운항저해":43,"해양오염":0,"기타":0},
+      {"시점":1999,"총계":849,"충돌":173,"접촉":2,"좌초":68,"전복":27,"화재/폭발":67,"침몰":90,"행방불명":4,"기관손상":269,"추진기손상":18,"키손상":15,"속구손상":2,"조난":24,"시설물손상":2,"인명사상":13,"안전운항저해":73,"해양오염":2,"기타":0},
+      {"시점":2000,"총계":634,"충돌":130,"접촉":11,"좌초":58,"전복":19,"화재/폭발":48,"침몰":63,"행방불명":2,"기관손상":196,"추진기손상":8,"키손상":5,"속구손상":1,"조난":23,"시설물손상":0,"인명사상":19,"안전운항저해":51,"해양오염":0,"기타":0},
+      {"시점":2001,"총계":610,"충돌":141,"접촉":15,"좌초":60,"전복":21,"화재/폭발":62,"침몰":72,"행방불명":1,"기관손상":135,"추진기손상":8,"키손상":6,"속구손상":1,"조난":25,"시설물손상":1,"인명사상":17,"안전운항저해":44,"해양오염":1,"기타":0},
+      {"시점":2002,"총계":557,"충돌":184,"접촉":13,"좌초":58,"전복":29,"화재/폭발":42,"침몰":55,"행방불명":0,"기관손상":110,"추진기손상":9,"키손상":3,"속구손상":0,"조난":18,"시설물손상":3,"인명사상":20,"안전운항저해":13,"해양오염":0,"기타":0},
+      {"시점":2003,"총계":531,"충돌":182,"접촉":9,"좌초":65,"전복":22,"화재/폭발":53,"침몰":50,"행방불명":2,"기관손상":57,"추진기손상":12,"키손상":1,"속구손상":2,"조난":21,"시설물손상":0,"인명사상":43,"안전운항저해":12,"해양오염":0,"기타":0},
+      {"시점":2004,"총계":804,"충돌":210,"접촉":12,"좌초":75,"전복":35,"화재/폭발":57,"침몰":69,"행방불명":1,"기관손상":147,"추진기손상":17,"키손상":12,"속구손상":0,"조난":45,"시설물손상":1,"인명사상":80,"안전운항저해":42,"해양오염":1,"기타":0},
+      {"시점":2005,"총계":658,"충돌":172,"접촉":10,"좌초":46,"전복":22,"화재/폭발":71,"침몰":45,"행방불명":1,"기관손상":166,"추진기손상":17,"키손상":14,"속구손상":0,"조난":16,"시설물손상":2,"인명사상":34,"안전운항저해":41,"해양오염":1,"기타":0},
+      {"시점":2006,"총계":657,"충돌":167,"접촉":17,"좌초":66,"전복":16,"화재/폭발":41,"침몰":25,"행방불명":0,"기관손상":195,"추진기손상":11,"키손상":14,"속구손상":0,"조난":11,"시설물손상":1,"인명사상":20,"안전운항저해":68,"해양오염":5,"기타":0},
+      {"시점":2007,"총계":566,"충돌":148,"접촉":9,"좌초":39,"전복":21,"화재/폭발":37,"침몰":19,"행방불명":1,"기관손상":185,"추진기손상":4,"키손상":17,"속구손상":0,"조난":8,"시설물손상":1,"인명사상":11,"안전운항저해":65,"해양오염":1,"기타":0},
+      {"시점":2008,"총계":480,"충돌":125,"접촉":15,"좌초":32,"전복":8,"화재/폭발":25,"침몰":18,"행방불명":0,"기관손상":145,"추진기손상":7,"키손상":14,"속구손상":0,"조난":11,"시설물손상":2,"인명사상":17,"안전운항저해":61,"해양오염":0,"기타":0},
+      {"시점":2009,"총계":723,"충돌":160,"접촉":10,"좌초":43,"전복":18,"화재/폭발":34,"침몰":22,"행방불명":2,"기관손상":253,"추진기손상":16,"키손상":29,"속구손상":0,"조난":16,"시설물손상":1,"인명사상":21,"안전운항저해":96,"해양오염":2,"기타":0},
+      {"시점":2010,"총계":737,"충돌":174,"접촉":22,"좌초":64,"전복":17,"화재/폭발":25,"침몰":22,"행방불명":0,"기관손상":236,"추진기손상":8,"키손상":24,"속구손상":1,"조난":9,"시설물손상":4,"인명사상":33,"안전운항저해":91,"해양오염":7,"기타":0},
+      {"시점":2011,"총계":946,"충돌":208,"접촉":23,"좌초":64,"전복":38,"화재/폭발":57,"침몰":27,"행방불명":0,"기관손상":261,"추진기손상":13,"키손상":18,"속구손상":1,"조난":41,"시설물손상":4,"인명사상":82,"안전운항저해":101,"해양오염":8,"기타":0},
+      {"시점":2012,"총계":726,"충돌":157,"접촉":21,"좌초":53,"전복":25,"화재/폭발":55,"침몰":26,"행방불명":11,"기관손상":178,"추진기손상":7,"키손상":13,"속구손상":0,"조난":44,"시설물손상":3,"인명사상":57,"안전운항저해":68,"해양오염":8,"기타":0}
+    ];
+
+    const typeKeys = [
+      "충돌", "접촉", "좌초", "전복", "화재/폭발", "침몰", "행방불명",
+      "기관손상", "추진기손상", "키손상", "속구손상", "조난",
+      "시설물손상", "인명사상", "안전운항저해", "해양오염", "기타"
+    ];
+
+    const tableKeys = ["총계", "충돌", "침몰", "기관손상", "조난", "안전운항저해", "좌초", "화재/폭발", "인명사상"];
+    const years = rawData.map((row) => row["시점"]);
+    const numberFormat = new Intl.NumberFormat("ko-KR");
+    const startYear = document.getElementById("startYear");
+    const endYear = document.getElementById("endYear");
+
+    function formatNumber(value) {
+      return numberFormat.format(Math.round(value));
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function populateYearSelects() {
+      const options = years.map((year) => `<option value="${year}">${year}년</option>`).join("");
+      startYear.innerHTML = options;
+      endYear.innerHTML = options;
+      startYear.value = years[0];
+      endYear.value = years[years.length - 1];
+    }
+
+    function getSelectedRows() {
+      const start = Number(startYear.value);
+      const end = Number(endYear.value);
+      return rawData.filter((row) => row["시점"] >= start && row["시점"] <= end);
+    }
+
+    function sumRows(rows, key) {
+      return rows.reduce((sum, row) => sum + row[key], 0);
+    }
+
+    function getTypeTotals(rows) {
+      return typeKeys
+        .map((key) => ({ key, value: sumRows(rows, key) }))
+        .sort((a, b) => b.value - a.value);
+    }
+
+    function getPeriodLabel(rows) {
+      if (!rows.length) return "";
+      return `${rows[0]["시점"]}년 - ${rows[rows.length - 1]["시점"]}년`;
+    }
+
+    function updateHeader(rows) {
+      const period = getPeriodLabel(rows);
+      document.getElementById("headerPeriod").textContent = period;
+      document.getElementById("footerPeriod").textContent = `데이터 기간 ${years[0]}년-${years[years.length - 1]}년`;
+      document.getElementById("summaryNote").textContent = `${period} 기준`;
+    }
+
+    function renderSummary(rows) {
+      const total = sumRows(rows, "총계");
+      const average = total / rows.length;
+      const maxYear = rows.reduce((max, row) => row["총계"] > max["총계"] ? row : max, rows[0]);
+      const typeTotals = getTypeTotals(rows);
+      const topType = typeTotals[0];
+      const collisionMax = rows.reduce((max, row) => row["충돌"] > max["충돌"] ? row : max, rows[0]);
+
+      document.getElementById("summaryGrid").innerHTML = [
+        `<article class="summary-card is-primary">
+          <div class="summary-card__label"><span>전체 사고</span><span>${rows.length}개 연도</span></div>
+          <div class="summary-card__value">${formatNumber(total)}건</div>
+          <div class="summary-card__sub">선택 기간 누적 총계</div>
+        </article>`,
+        `<article class="summary-card">
+          <div class="summary-card__label"><span>연평균</span><span>총계 기준</span></div>
+          <div class="summary-card__value">${formatNumber(average)}건</div>
+          <div class="summary-card__sub">연도별 평균 사고 건수</div>
+        </article>`,
+        `<article class="summary-card is-alert">
+          <div class="summary-card__label"><span>최다 발생 유형</span><span>${((topType.value / total) * 100).toFixed(1)}%</span></div>
+          <div class="summary-card__value">${escapeHtml(topType.key)}</div>
+          <div class="summary-card__sub">${formatNumber(topType.value)}건</div>
+        </article>`,
+        `<article class="summary-card">
+          <div class="summary-card__label"><span>최다 사고 연도</span><span>충돌 최다 ${collisionMax["시점"]}년</span></div>
+          <div class="summary-card__value">${maxYear["시점"]}년</div>
+          <div class="summary-card__sub">총 ${formatNumber(maxYear["총계"])}건 발생</div>
+        </article>`
+      ].join("");
+    }
+
+    function renderLineChart(rows) {
+      const width = 760;
+      const height = 320;
+      const margin = { top: 24, right: 28, bottom: 44, left: 58 };
+      const innerWidth = width - margin.left - margin.right;
+      const innerHeight = height - margin.top - margin.bottom;
+      const values = rows.map((row) => row["총계"]);
+      const min = Math.min(...values);
+      const max = Math.max(...values);
+      const paddedMin = Math.max(0, Math.floor(min * 0.86));
+      const paddedMax = Math.ceil(max * 1.08);
+      const denom = paddedMax - paddedMin || 1;
+      const xStep = rows.length === 1 ? 0 : innerWidth / (rows.length - 1);
+      const points = rows.map((row, index) => {
+        const x = margin.left + (rows.length === 1 ? innerWidth / 2 : index * xStep);
+        const y = margin.top + innerHeight - ((row["총계"] - paddedMin) / denom) * innerHeight;
+        return { x, y, row };
+      });
+      const linePoints = points.map((point) => `${point.x},${point.y}`).join(" ");
+      const areaPoints = `${margin.left},${margin.top + innerHeight} ${linePoints} ${margin.left + innerWidth},${margin.top + innerHeight}`;
+      const ticks = [0, 0.25, 0.5, 0.75, 1].map((ratio) => {
+        const value = paddedMin + (paddedMax - paddedMin) * (1 - ratio);
+        const y = margin.top + innerHeight * ratio;
+        return { value, y };
+      });
+      const maxRow = rows.reduce((acc, row) => row["총계"] > acc["총계"] ? row : acc, rows[0]);
+
+      document.getElementById("lineChartMeta").textContent = `${formatNumber(min)}건 - ${formatNumber(max)}건`;
+      document.getElementById("lineChart").innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="연도별 총 사고 건수 선 그래프">
+          <polygon class="line-area" points="${areaPoints}"></polygon>
+          ${ticks.map((tick) => `
+            <line class="grid-line" x1="${margin.left}" y1="${tick.y}" x2="${margin.left + innerWidth}" y2="${tick.y}"></line>
+            <text class="axis-muted" x="${margin.left - 10}" y="${tick.y + 4}" text-anchor="end">${formatNumber(tick.value)}</text>
+          `).join("")}
+          <polyline class="line-path" points="${linePoints}"></polyline>
+          ${points.map((point, index) => {
+            const isMax = point.row["시점"] === maxRow["시점"];
+            const showLabel = rows.length <= 8 || index === 0 || index === points.length - 1 || isMax;
+            const yearY = margin.top + innerHeight + 26;
+            return `
+              <circle class="line-point ${isMax ? "is-max" : ""}" cx="${point.x}" cy="${point.y}" r="5"></circle>
+              ${showLabel ? `<text class="point-label" x="${point.x}" y="${point.y - 12}" text-anchor="middle">${formatNumber(point.row["총계"])}</text>` : ""}
+              <text class="axis-label" x="${point.x}" y="${yearY}" text-anchor="middle">${point.row["시점"]}</text>
+            `;
+          }).join("")}
+        </svg>
+      `;
+    }
+
+    function renderTypeBars(rows) {
+      const totals = getTypeTotals(rows);
+      const max = totals[0].value || 1;
+      document.getElementById("barChartMeta").textContent = `최다 ${totals[0].key} ${formatNumber(totals[0].value)}건`;
+      document.getElementById("typeBars").innerHTML = totals.map((item, index) => {
+        const width = Math.max(1, (item.value / max) * 100);
+        return `
+          <div class="bar-row ${index === 0 ? "is-top" : ""}">
+            <div class="bar-name">${escapeHtml(item.key)}</div>
+            <div class="bar-track" aria-hidden="true">
+              <div class="bar-fill" style="width:${width}%"></div>
+            </div>
+            <div class="bar-value-text">${formatNumber(item.value)}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderRecent(rows) {
+      const recentRows = rows.slice(-5);
+      const max = Math.max(...recentRows.map((row) => row["총계"])) || 1;
+      document.getElementById("recentMeta").textContent = getPeriodLabel(recentRows);
+      document.getElementById("recentBars").innerHTML = recentRows.map((row) => {
+        const height = Math.max(8, (row["총계"] / max) * 172);
+        return `
+          <div class="recent-item">
+            <div class="recent-value">${formatNumber(row["총계"])}</div>
+            <div class="recent-bar" style="height:${height}px" aria-label="${row["시점"]}년 ${formatNumber(row["총계"])}건"></div>
+            <div class="recent-year">${row["시점"]}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderTable(rows) {
+      const maxYear = rows.reduce((max, row) => row["총계"] > max["총계"] ? row : max, rows[0]);
+      document.getElementById("tableBody").innerHTML = rows.map((row) => `
+        <tr class="${row["시점"] === maxYear["시점"] ? "is-max-row" : ""}">
+          <td>${row["시점"]}</td>
+          ${tableKeys.map((key) => `<td>${formatNumber(row[key])}</td>`).join("")}
+        </tr>
+      `).join("");
+
+      const sumRow = tableKeys.map((key) => sumRows(rows, key));
+      const avgRow = tableKeys.map((key) => sumRows(rows, key) / rows.length);
+      document.getElementById("tableFoot").innerHTML = `
+        <tr>
+          <td>합계</td>
+          ${sumRow.map((value) => `<td>${formatNumber(value)}</td>`).join("")}
+        </tr>
+        <tr>
+          <td>평균</td>
+          ${avgRow.map((value) => `<td>${numberFormat.format(Number(value.toFixed(1)))}</td>`).join("")}
+        </tr>
+      `;
+    }
+
+    function syncQuickButtons() {
+      const start = Number(startYear.value);
+      const end = Number(endYear.value);
+      document.querySelectorAll("[data-range]").forEach((button) => {
+        const isAll = button.dataset.range === "all" && start === years[0] && end === years[years.length - 1];
+        const isRecent = button.dataset.range === "recent" && start === years[years.length - 5] && end === years[years.length - 1];
+        button.classList.toggle("is-active", isAll || isRecent);
+      });
+    }
+
+    function renderDashboard() {
+      const rows = getSelectedRows();
+      updateHeader(rows);
+      renderSummary(rows);
+      renderLineChart(rows);
+      renderTypeBars(rows);
+      renderRecent(rows);
+      renderTable(rows);
+      syncQuickButtons();
+    }
+
+    function ensureValidRange(source) {
+      const start = Number(startYear.value);
+      const end = Number(endYear.value);
+      if (start <= end) return;
+      if (source === "start") {
+        endYear.value = startYear.value;
+      } else {
+        startYear.value = endYear.value;
+      }
+    }
+
+    populateYearSelects();
+    startYear.addEventListener("change", () => {
+      ensureValidRange("start");
+      renderDashboard();
+    });
+    endYear.addEventListener("change", () => {
+      ensureValidRange("end");
+      renderDashboard();
+    });
+
+    document.querySelectorAll("[data-range]").forEach((button) => {
+      button.addEventListener("click", () => {
+        if (button.dataset.range === "recent") {
+          startYear.value = years[years.length - 5];
+          endYear.value = years[years.length - 1];
+        } else {
+          startYear.value = years[0];
+          endYear.value = years[years.length - 1];
+        }
+        renderDashboard();
+      });
+    });
+
+    renderDashboard();
+  </script>
+</body>
+</html>
